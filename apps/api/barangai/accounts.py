@@ -59,6 +59,24 @@ class AccountDeletion(BaseModel):
     password: str | None = None
 
 
+def erase_resident(db: Session, user_id: str) -> list[str]:
+    """Removes a resident and every report of theirs, uncommitted, and returns the photos for the caller to delete
+    once the rows are gone. Used when residents delete themselves and when an administrator deletes them."""
+    images = []
+    for report in db.scalars(select(Report).where(Report.resident_id == user_id)).all():
+        images += deletion.erase_rows(db, report)
+    points.erase_account(db, user_id)
+    for model, column in (
+        (Notification, Notification.user_id),
+        (DeletionRequest, DeletionRequest.requester_id),
+        (OAuthIdentity, OAuthIdentity.user_id),
+        (LoginSession, LoginSession.user_id),
+    ):
+        db.execute(delete(model).where(column == user_id))
+    db.execute(delete(User).where(User.id == user_id))
+    return images
+
+
 @router.post("/auth/delete-account", status_code=204)
 def delete_account(
     body: AccountDeletion,
@@ -78,19 +96,7 @@ def delete_account(
         db.rollback()
         if not password_matches(stored, body.password or ""):
             raise HTTPException(403, "Current password is incorrect")
-    user_id = user.id
-    images = []
-    for report in db.scalars(select(Report).where(Report.resident_id == user_id)).all():
-        images += deletion.erase_rows(db, report)
-    points.erase_account(db, user_id)
-    for model, column in (
-        (Notification, Notification.user_id),
-        (DeletionRequest, DeletionRequest.requester_id),
-        (OAuthIdentity, OAuthIdentity.user_id),
-        (LoginSession, LoginSession.user_id),
-    ):
-        db.execute(delete(model).where(column == user_id))
-    db.execute(delete(User).where(User.id == user_id))
+    images = erase_resident(db, user.id)
     # The rows are still uncommitted if storage refuses, so the resident can simply try again.
     for location in images:
         delete_image(location)

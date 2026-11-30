@@ -1,6 +1,6 @@
 import { Suspense, type CSSProperties } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
-import { ArrowLeft, Bell, Gift, Inbox, LayoutGrid, Map as MapIcon } from 'lucide-react'
+import { ArrowLeft, Bell, Gift, Inbox, LayoutGrid, Map as MapIcon, Users } from 'lucide-react'
 import {
   Sidebar,
   SidebarContent,
@@ -38,10 +38,13 @@ const NAV = [
   { to: '/desk/reports', label: 'Reports', icon: Inbox, color: '#1cb0f6' },
   { to: '/desk/rewards', label: 'Rewards', icon: Gift, color: '#58cc02' },
 ]
+// Administrators only. Not a phone tab: on phones it is a button in the top bar.
+const ACCOUNTS = { to: '/desk/accounts', label: 'Accounts', icon: Users, color: '#ff4b4b' }
 const SECTIONS = [
   { label: 'Dashboard', items: NAV.slice(0, 3) },
   { label: 'Records', items: NAV.slice(3) },
 ]
+const ADMIN_SECTIONS = [...SECTIONS, { label: 'Admin', items: [ACCOUNTS] }]
 // Hidden when the sidebar collapses to icons.
 const WIDE_ONLY = 'group-data-[collapsible=icon]:hidden'
 
@@ -114,7 +117,9 @@ export function StaffShell({ user }: { user: User }) {
   const unread = Array.isArray(notices.data)
     ? notices.data.filter(item => item.kind !== 'status' && !item.read_at).length
     : 0
-  const current = [...NAV].reverse().find(item => pathname.startsWith(item.to)) ?? NAV[0]
+  const administrator = user.role === 'administrator'
+  const pages = administrator ? [...NAV, ACCOUNTS] : NAV
+  const current = [...pages].reverse().find(item => pathname.startsWith(item.to)) ?? NAV[0]
   // These two size themselves to fit between the top bar and the tabs.
   const fullHeight = current.to === '/desk/map' || current.to === '/desk/reports'
   function back() {
@@ -137,7 +142,7 @@ export function StaffShell({ user }: { user: User }) {
             </Link>
           </SidebarHeader>
           <SidebarContent className="scroll-thin gap-1 px-1">
-            {SECTIONS.map(section => (
+            {(administrator ? ADMIN_SECTIONS : SECTIONS).map(section => (
               <SidebarGroup key={section.label} className="py-1">
                 <SidebarGroupLabel className="label-caps px-3 text-[11px] text-muted-foreground">
                   <Txt>{section.label}</Txt>
@@ -282,7 +287,21 @@ export function StaffShell({ user }: { user: User }) {
               </span>
             )}
             {phone && (
-              <div className="ml-auto">
+              <div className="ml-auto flex items-center gap-1">
+                {administrator && pathname !== ACCOUNTS.to && (
+                  <Link
+                    to={ACCOUNTS.to}
+                    aria-label={t(ACCOUNTS.label)}
+                    className="grid size-11 place-items-center rounded-full"
+                  >
+                    <Users
+                      className="size-6"
+                      strokeWidth={2.4}
+                      style={navIconStyle(ACCOUNTS.color)}
+                      aria-hidden="true"
+                    />
+                  </Link>
+                )}
                 <AccountButton user={user} />
               </div>
             )}

@@ -22,6 +22,7 @@ const GOOGLE_ERRORS: Record<string, string> = {
   google_email_unverified: 'Use a verified Google email address to sign in.',
   google_account_exists: 'This email already has an account. Sign in with your password.',
   google_resident_only: 'Google sign-in is available for resident accounts only.',
+  account_suspended: 'This account has been suspended. Contact your barangay office.',
 }
 
 // Kap introduces himself to someone new, one line at a time; a returning visitor just gets a welcome back.

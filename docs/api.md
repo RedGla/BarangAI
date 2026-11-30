@@ -1,6 +1,6 @@
 # API contract
 
-Local development: Vite proxies `/api` to FastAPI on port 8000. The selected Render setup mounts `/api` and serves the compiled website from the same container. OpenAPI and `/docs` exist in local development only; a hosted site (`STATIC_SITE_DIR` set) hides them. Routes below omit the public `/api` prefix. Resident and staff routes use an HttpOnly `session` cookie. For authenticated POST and PUT requests, send the readable `csrf_token` cookie value in `X-CSRF-Token`. Registration and login set both cookies. Staff/admin accounts are provisioned through the CLI.
+Local development: Vite proxies `/api` to FastAPI on port 8000. The selected Render setup mounts `/api` and serves the compiled website from the same container. OpenAPI and `/docs` exist in local development only; a hosted site (`STATIC_SITE_DIR` set) hides them. Routes below omit the public `/api` prefix. Resident and staff routes use an HttpOnly `session` cookie. For authenticated POST and PUT requests, send the readable `csrf_token` cookie value in `X-CSRF-Token`. Registration and login set both cookies. Administrators create staff/admin accounts on the Accounts page (`/admin/...` routes); the first administrator comes from the CLI. A banned account gets 403 on login and on every signed-in route.
 
 | Method | Path | Role | Purpose |
 | --- | --- | --- | --- |
@@ -41,6 +41,13 @@ Local development: Vite proxies `/api` to FastAPI on port 8000. The selected Ren
 | POST | `/rewards` | Staff/admin | `{name,points_cost,description?,partner?,stock?,barangay_id?}`. Staff rewards go to their own barangay; administrators must pass `barangay_id`. Requires CSRF. |
 | PATCH | `/rewards/{id}` | Staff of its barangay, or administrator | Any of `{name,description,partner,points_cost,stock,active}`. Requires CSRF. |
 | POST | `/reports/{id}/actions` | Staff/admin | `{kind:"action"|"coordination",note}`. |
+| GET | `/admin/accounts?role=&q=` | Administrator | Up to 100 `{id,email,role,barangay_id,barangay,google,banned,reports}`; `role` is `resident`, `staff` or `administrator`; `q` matches part of the email. |
+| POST | `/admin/accounts` | Administrator | `{email,password,role:"staff"|"administrator",barangay_id?}`. Staff need a barangay once barangays are loaded; administrators belong to none. 409 for a registered email. Requires CSRF. |
+| PATCH | `/admin/accounts/{id}` | Administrator | `{barangay_id}`: moves staff; 409 for other roles. Requires CSRF. |
+| POST | `/admin/accounts/{id}/password` | Administrator | `{password}` (at least 12 characters): sets it and signs the account out everywhere. 409 for Google accounts. Requires CSRF. |
+| POST | `/admin/accounts/{id}/ban` | Administrator | `{banned}`: a ban signs the account out and blocks password and Google sign-in; reports stay. Requires CSRF. |
+| DELETE | `/admin/accounts/{id}` | Administrator | A resident is erased with all reports and photos; staff/admin keep a row for report histories with email, password, role and sign-ins removed. Requires CSRF. |
+| DELETE | `/admin/reports/{id}` | Administrator | Permanently deletes a report, its photos and history, and takes back its points. Requires CSRF. |
 | GET | `/notifications` | Signed in | Latest 100 notifications belonging to the caller, for reports the caller can still open, each with `kind`: `status` (a resident's report moved), `new_report`, `addendum` or `deletion_request` (staff). |
 | POST | `/notifications/{id}/read` | Owner | Mark a notification read; requires CSRF. |
 | GET | `/reports/{id}/duplicates` | Staff/admin | Saved suggestions, or an explicit unavailable response. |
@@ -53,6 +60,8 @@ Local development: Vite proxies `/api` to FastAPI on port 8000. The selected Ren
 | GET | `/nearby?category=&latitude=&longitude=` | Resident | Before submitting: `{own,cases}`, at most three each. `own`: the caller's open reports from the last 30 days in the same or a related category within the category's radius, with `distance_m`. `cases`: open accepted map cases (same fields as `/cases/map`) the caller has not joined. Never returns other residents' private reports. |
 | GET | `/staff/brief?language=en|fil` | Staff/admin | Kap's brief: `facts` counted from the database (open, waiting, new and resolved in 24 hours, waiting over a day, up to three high-priority reports, busiest street) and a `summary`. `source:"workers_ai"` only when the configured model's paragraph uses no number absent from the facts; otherwise `source:"template"`. Cached 10 minutes per facts and language. |
 | POST | `/chat` | Resident | `{message,language:"en"|"fil"|"taglish",report_id?}`. Generic guidance may use Workers AI; report status stays deterministic and owner-scoped. The message goes to the model after a best-effort removal of emails, phone numbers and report IDs; the model answers as Kap, or judges it unrelated to the app, which gives a fixed `source: "out_of_scope"` reply. |
+
+`/admin/...` routes answer 409 when an administrator targets their own account.
 
 ## Staff jurisdiction
 

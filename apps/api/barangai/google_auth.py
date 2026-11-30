@@ -157,6 +157,8 @@ def callback(request: Request, db: Session = Depends(get_db)):
         user = db.get(User, identity.user_id)
         if not user or user.role != "resident":
             return finish("google_resident_only")
+        if user.banned_at:
+            return finish("account_suspended")
     else:
         if db.scalar(select(User).where(User.email == email.lower())):
             return finish("google_account_exists")

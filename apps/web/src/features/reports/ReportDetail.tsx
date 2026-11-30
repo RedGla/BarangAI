@@ -22,7 +22,7 @@ import { Txt, useText } from '../../lib/i18n'
 import { useMe } from '../auth/queries'
 import { categories, hazardLabels, label, rejectionReasons } from './categories'
 import { CategoryTile } from './CategoryIcon'
-import { DeletionReview, RequestDeletion } from './DeletionPanels'
+import { AdminDeleteReport, DeletionReview, RequestDeletion } from './DeletionPanels'
 import { compressPhoto } from './photo'
 import { PriorityPanel } from './Priority'
 import { TrustPanel } from './Trust'
@@ -136,9 +136,7 @@ export function ReportView({ id, staff }: { id: string; staff: boolean }) {
       <div className="space-y-5">{facts}</div>
       {staff && (
         <div className="space-y-5 xl:sticky xl:top-4">
-          {detail && !report.isPlaceholderData && (
-            <DeletionReview key={`delete-${detail.id}`} detail={detail} canDecide={me.data?.role === 'administrator'} />
-          )}
+          {detail && !report.isPlaceholderData && <DeletionReview key={`delete-${detail.id}`} detail={detail} />}
           {/* Seed staff choices from the full report, never the list row, and reset them per report. */}
           {/* An unchecked "I see this too" gets its case decision first; the API refuses status changes until then. */}
           {detail && !report.isPlaceholderData && !(detail.case_id && !detail.case_confirmed) && (
@@ -148,6 +146,9 @@ export function ReportView({ id, staff }: { id: string; staff: boolean }) {
           {detail?.trust_flags && !report.isPlaceholderData && <TrustPanel report={detail} />}
           {detail?.case_id && <CasePanel id={id} />}
           <ActionForm id={id} />
+          {detail && !report.isPlaceholderData && me.data?.role === 'administrator' && (
+            <AdminDeleteReport key={`admin-delete-${detail.id}`} id={detail.id} />
+          )}
           <DuplicateReview id={id} />
         </div>
       )}

@@ -577,9 +577,9 @@ const filipino: Record<string, string> = {
   'This permanently deletes your account and all your reports and photos, including reports staff are still working on. It cannot be undone.':
     'Permanenteng mabubura ang account mo at lahat ng ulat at photo mo, pati ang inaasikaso pa. Hindi na ito maibabalik.',
   'Type your email address to confirm': 'I-type ang email mo para i-confirm',
-  'You asked for this report to be deleted. An administrator will review it.':
-    'Hiniling mong i-delete ang ulat na ito. Admin ang titingin.',
-  'An administrator declined your deletion request.': 'Hindi tinanggap ng admin ang request mong mag-delete.',
+  'You asked for this report to be deleted. Barangay staff will review it.':
+    'Hiniling mong i-delete ang ulat na ito. Staff ng barangay ang titingin.',
+  'Barangay staff declined your deletion request.': 'Hindi tinanggap ng staff ang request mong mag-delete.',
   'Why should it be deleted? (optional)': 'Bakit dapat i-delete? (optional)',
   'For example: my face or house is visible in the photo.': 'Hal.: kita ang mukha o bahay ko sa photo.',
   'Send request': 'I-send ang request',
@@ -590,7 +590,6 @@ const filipino: Record<string, string> = {
   'Note to the resident if you decline (optional)': 'Note sa residente kung hindi tatanggapin (optional)',
   Decline: 'Hindi tanggapin',
   'Approve and delete': 'I-approve at i-delete',
-  'An administrator will decide.': 'Admin ang magdedesisyon.',
   'Deletion was already requested': 'Na-request na ang pag-delete.',
   'Daily limit for deletion requests reached': 'Naabot na ang limit ng delete request ngayong araw.',
   'A resident asked to delete a report': 'May residenteng nagpa-delete ng ulat',
@@ -630,6 +629,47 @@ const filipino: Record<string, string> = {
   'Is that you?': 'Ikaw ba iyan?',
   "What's your email?": 'Ano ang email mo?',
   'A safer barangay starts with you.': "Mas ligtas na barangay, simula sa'yo.",
+  // Administrator accounts page and report deletion.
+  Admin: 'Admin',
+  Accounts: 'Accounts',
+  Staff: 'Staff',
+  Admins: 'Admin',
+  'Account type': 'Uri ng account',
+  'Add a staff account': 'Magdagdag ng staff account',
+  'Residents sign up themselves. Passwords need at least 12 characters: give it to the new staff member in person.':
+    'Residente ang gumagawa ng sariling account. 12 characters pataas ang password; ibigay ito nang personal sa bagong staff.',
+  Email: 'Email',
+  Role: 'Role',
+  Generate: 'Gumawa',
+  'Add account': 'Idagdag ang account',
+  'Account added. They can sign in now.': 'Naidagdag na. Puwede na silang mag-sign in.',
+  'Search by email': 'Hanapin ang email',
+  'No accounts found.': 'Walang nahanap na account.',
+  'Showing the first 100. Search by email to find others.':
+    'Unang 100 lang ang nakikita. Hanapin ang email para sa iba.',
+  report: 'ulat',
+  Banned: 'Banned',
+  Manage: 'I-manage',
+  Move: 'Ilipat',
+  'Set new password': 'Palitan ang password',
+  'Password changed. The account was signed out everywhere.':
+    'Napalitan na. Na-sign out ang account sa lahat ng device.',
+  Ban: 'I-ban',
+  'Lift ban': 'Alisin ang ban',
+  'Delete account': 'I-delete ang account',
+  'A banned account is signed out and cannot sign in. Its reports stay.':
+    'Na-sign out ang naka-ban na account at hindi makakapag-sign in. Mananatili ang mga ulat nito.',
+  'Deletes this resident and all their reports and photos. This cannot be undone.':
+    'Buburahin ang residente at lahat ng ulat at photo niya. Hindi na ito maibabalik.',
+  "Removes this account's email, password and sign-ins. Report histories keep their entries. This cannot be undone.":
+    'Buburahin ang email, password at sign-in ng account. Mananatili ang history ng mga ulat. Hindi na ito maibabalik.',
+  'Delete permanently': 'I-delete nang tuluyan',
+  'Delete this report': 'I-delete ang ulat na ito',
+  'Delete report': 'I-delete ang ulat',
+  'Permanently deletes the report, its photos and its history, and takes back its points. This cannot be undone.':
+    'Tuluyang buburahin ang ulat, mga photo at history nito, at babawiin ang points. Hindi na ito maibabalik.',
+  'This account has been suspended. Contact your barangay office.':
+    'Naka-suspend ang account na ito. Makipag-ugnayan sa barangay office.',
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
