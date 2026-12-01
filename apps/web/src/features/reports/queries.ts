@@ -68,6 +68,9 @@ export const useDecideDeletion = (id: string) =>
     post(`/reports/${id}/deletion-request/decision`, body),
   )
 
+export const useAdminDeleteReport = (id: string) =>
+  useReportMutation(() => api<void>(`/admin/reports/${id}`, { method: 'DELETE' }))
+
 export const useSubmitReport = () => useReportMutation((form: FormData) => post<Report>('/reports', form))
 
 export const useChangeStatus = (id: string) =>

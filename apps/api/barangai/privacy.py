@@ -25,7 +25,9 @@ DETECT_EDGE = 1280  # large enough to keep small faces; docs/feature-status.md h
 SIDEWAYS_EDGE = 640  # faces turned 90 degrees are rare (photos arrive upright), so those two passes stay cheap
 MIN_SCORE = 0.75  # lower blurs wiring and foliage; higher misses small and turned faces
 PLATE_MODEL_PATH = Path(__file__).resolve().parents[1] / "models" / "lpd_yunet" / "license_plate_detection_lpd_yunet_2023mar.onnx"
-PLATE_EDGE = 960
+# Two passes: 960 keeps plates near the photo's edges, 1280 finds small ones, such as a tricycle's in a street scene,
+# that the 960 pass scored at 0.13 (2 Dec 2026). Each pass takes about 0.15 to 0.3 s on a laptop.
+PLATE_EDGES = (960, 1280)
 # The model's false boxes are huge or badly shaped, and blurring a sign or wires would spoil a report, so a box must
 # look like a plate: confident, plate-shaped, inside the photo, and not most of its width. Tuned on drawn plates only.
 PLATE_MIN_SCORE = 0.35
@@ -191,15 +193,32 @@ def _plate_priors(width: int, height: int):
 
 
 def find_plates(image: Image.Image) -> list[tuple[int, int, int, int]]:
-    """Licence plate boxes (left, top, width, height) in the image's own pixels."""
+    """Licence plate boxes (left, top, width, height) in the image's own pixels, from every pass merged."""
     model = plate_detector()
     if model is None:
         return []
     import cv2
-    import numpy
 
     image = image.convert("RGB")
-    small = _shrunk(image, PLATE_EDGE)
+    boxes, scores = [], []
+    for edge in PLATE_EDGES:
+        for box, score in _plates_at(model, image, edge):
+            boxes.append(box)
+            scores.append(score)
+    if not boxes:
+        return []
+    chosen = cv2.dnn.NMSBoxes(boxes, scores, PLATE_MIN_SCORE, 0.3)
+    import numpy
+
+    return [tuple(boxes[index]) for index in numpy.array(chosen).reshape(-1)]
+
+
+def _plates_at(model, image: Image.Image, edge: int) -> list[tuple[list[int], float]]:
+    """One pass with the photo shrunk to `edge` pixels: plate boxes in the image's own pixels, with their scores."""
+    import cv2
+    import numpy
+
+    small = _shrunk(image, edge)
     # The model's layers halve the picture repeatedly, so it needs whole multiples of 32, and at least 64.
     width, height = max(64, small.width // 32 * 32), max(64, small.height // 32 * 32)
     pixels = numpy.asarray(small.resize((width, height)))[:, :, ::-1].copy()
@@ -234,10 +253,13 @@ def find_plates(image: Image.Image) -> list[tuple[int, int, int, int]]:
     scale_x, scale_y = image.width / width, image.height / height
     return [
         (
-            round(float(boxes[index][0]) * scale_x),
-            round(float(boxes[index][1]) * scale_y),
-            round(float(boxes[index][2]) * scale_x),
-            round(float(boxes[index][3]) * scale_y),
+            [
+                round(float(boxes[index][0]) * scale_x),
+                round(float(boxes[index][1]) * scale_y),
+                round(float(boxes[index][2]) * scale_x),
+                round(float(boxes[index][3]) * scale_y),
+            ],
+            float(scores[kept][index]),
         )
         for index in numpy.array(chosen).reshape(-1)
     ]

@@ -1,8 +1,8 @@
 # Render + Supabase deployment readiness
 
-> Parked on 3 November 2026: the project now runs locally. See [mobile.md](mobile.md). The staff jurisdiction steps below still apply locally.
+> Resumed on 30 November 2026 after being parked from 3 November. The service now builds from RedGla/BarangAI (it had been linked to a teammate's repository) and uses a new Supabase Free project in the owner's account, so the live data started empty. The laptop launcher in [mobile.md](mobile.md) still works for offline demos.
 
-The selected route is Render Free + Supabase Free, replacing the earlier OCI proposal. A single container serves the React website and FastAPI under one HTTPS origin. PostgreSQL and private photos persist in Supabase. The public service is [BarangAI](https://barangai-watch.onrender.com). On 3 November 2026 `/api/health` returned `{"status":"ok"}` and its website files and API routes matched commit `e5fcb04`. Because startup runs Alembic before the server, a running service also means its migrations succeeded. This verifies availability, not classification accuracy, signed-in flows or maximum-load memory use.
+The selected route is Render Free + Supabase Free, replacing the earlier OCI proposal. A single container serves the React website and FastAPI under one HTTPS origin. PostgreSQL and private photos persist in Supabase. The public service is [BarangAI](https://barangai-watch.onrender.com). Deploys are started by hand (`autoDeployTrigger: "off"`). Because startup runs Alembic before the server, a running service also means its migrations succeeded. A running service verifies availability, not classification accuracy, signed-in flows or maximum-load memory use.
 
 Follow [Render setup](render-setup.md), [Supabase setup](supabase-setup.md), and [Google sign-in setup](google-sign-in.md). The root render.yaml declares one Free Docker service, deployment on every commit and no paid Render database or disk. Credentials belong only in server secret settings. Publishing, project selection and deployment still require the user's authorization.
 

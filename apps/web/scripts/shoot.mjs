@@ -105,6 +105,49 @@ const addPhoto = page =>
     input.dispatchEvent(new Event('change', { bubbles: true }))
   })
 const FLOWS = {
+  // Administrators only: the list, a resident's Manage panel, then the administrator's own row. No changes saved.
+  'accounts-flow': async (page, shot) => {
+    // Element clicks, not pointer taps: on phones the fixed tab bar sits over the lower Manage buttons.
+    const press = (selector, text) =>
+      page.$$eval(selector, (els, text) => els.find(el => el.textContent.includes(text))?.click(), text)
+    await page.goto(new URL('desk/accounts', base).href, { waitUntil: 'networkidle0' })
+    await shot('1-list')
+    await press('li button', 'Manage')
+    await new Promise(r => setTimeout(r, 400))
+    await shot('2-manage')
+    await press('[role=tab]', 'Admins')
+    await page.waitForSelector('::-p-text(You)', { visible: true })
+    await press('li button', 'Manage')
+    await press('summary', 'Change password')
+    await new Promise(r => setTimeout(r, 400))
+    await shot('3-own-account')
+  },
+  // Administrators only, and it adds two accounts: the template's own example rows previewed, added (passwords
+  // shown once), then uploaded again so both rows show "Email already registered". Use a throwaway database.
+  'accounts-import': async (page, shot) => {
+    const uploadTemplate = () =>
+      page.evaluate(async () => {
+        const blob = await fetch('/api/admin/accounts/import/template').then(r => r.blob())
+        const input = document.querySelector('input[type=file][accept*=xlsx]')
+        const files = new DataTransfer()
+        files.items.add(new File([blob], 'staff.xlsx'))
+        input.files = files.files
+        input.dispatchEvent(new Event('change', { bubbles: true }))
+      })
+    const press = text =>
+      page.$$eval('button', (els, text) => els.find(el => el.textContent.includes(text))?.click(), text)
+    await page.goto(new URL('desk/accounts', base).href, { waitUntil: 'networkidle0' })
+    await uploadTemplate()
+    await page.waitForSelector('::-p-text(ready to add)', { visible: true })
+    await shot('1-preview')
+    await press('Add these accounts')
+    await page.waitForSelector('::-p-text(shown only once)', { visible: true })
+    await shot('2-passwords')
+    await press('Done')
+    await uploadTemplate()
+    await page.waitForSelector('::-p-text(need fixing)', { visible: true })
+    await shot('3-problems')
+  },
   'report-flow': async (page, shot) => {
     await page.goto(new URL('report', base).href, { waitUntil: 'networkidle0' })
     await shot('1-empty')
@@ -144,6 +187,17 @@ const FLOWS = {
     await addPhoto(page)
     await page.waitForSelector('button[aria-label="Enlarge photo"]', { visible: true, timeout: 20000 })
     await shot('1-photo')
+    await page.click('button[aria-label="Enlarge photo"]')
+    await new Promise(r => setTimeout(r, 500))
+    await shot('2-enlarged')
+  },
+  // Staff and administrators: the first queued report's photo, then enlarged over the blurred page. No changes saved.
+  'desk-viewer': async (page, shot) => {
+    await page.goto(new URL('desk/reports', base).href, { waitUntil: 'networkidle0' })
+    const first = await page.$eval('a[href*="/desk/reports/"]', a => a.getAttribute('href'))
+    await page.goto(new URL(first.replace(/^\//, ''), base).href, { waitUntil: 'networkidle0' })
+    await page.waitForSelector('button[aria-label="Enlarge photo"]', { visible: true })
+    await shot('1-report')
     await page.click('button[aria-label="Enlarge photo"]')
     await new Promise(r => setTimeout(r, 500))
     await shot('2-enlarged')

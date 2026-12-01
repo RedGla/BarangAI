@@ -577,9 +577,9 @@ const filipino: Record<string, string> = {
   'This permanently deletes your account and all your reports and photos, including reports staff are still working on. It cannot be undone.':
     'Permanenteng mabubura ang account mo at lahat ng ulat at photo mo, pati ang inaasikaso pa. Hindi na ito maibabalik.',
   'Type your email address to confirm': 'I-type ang email mo para i-confirm',
-  'You asked for this report to be deleted. An administrator will review it.':
-    'Hiniling mong i-delete ang ulat na ito. Admin ang titingin.',
-  'An administrator declined your deletion request.': 'Hindi tinanggap ng admin ang request mong mag-delete.',
+  'You asked for this report to be deleted. Barangay staff will review it.':
+    'Hiniling mong i-delete ang ulat na ito. Staff ng barangay ang titingin.',
+  'Barangay staff declined your deletion request.': 'Hindi tinanggap ng staff ang request mong mag-delete.',
   'Why should it be deleted? (optional)': 'Bakit dapat i-delete? (optional)',
   'For example: my face or house is visible in the photo.': 'Hal.: kita ang mukha o bahay ko sa photo.',
   'Send request': 'I-send ang request',
@@ -590,7 +590,6 @@ const filipino: Record<string, string> = {
   'Note to the resident if you decline (optional)': 'Note sa residente kung hindi tatanggapin (optional)',
   Decline: 'Hindi tanggapin',
   'Approve and delete': 'I-approve at i-delete',
-  'An administrator will decide.': 'Admin ang magdedesisyon.',
   'Deletion was already requested': 'Na-request na ang pag-delete.',
   'Daily limit for deletion requests reached': 'Naabot na ang limit ng delete request ngayong araw.',
   'A resident asked to delete a report': 'May residenteng nagpa-delete ng ulat',
@@ -630,6 +629,88 @@ const filipino: Record<string, string> = {
   'Is that you?': 'Ikaw ba iyan?',
   "What's your email?": 'Ano ang email mo?',
   'A safer barangay starts with you.': "Mas ligtas na barangay, simula sa'yo.",
+  // Administrator accounts page and report deletion.
+  Admin: 'Admin',
+  Accounts: 'Accounts',
+  Staff: 'Staff',
+  Admins: 'Admin',
+  'Account type': 'Uri ng account',
+  'Add a staff account': 'Magdagdag ng staff account',
+  'Residents sign up themselves. Passwords need at least 12 characters: give it to the new staff member in person.':
+    'Residente ang gumagawa ng sariling account. 12 characters pataas ang password; ibigay ito nang personal sa bagong staff.',
+  Email: 'Email',
+  Role: 'Role',
+  Generate: 'Gumawa',
+  'Add account': 'Idagdag ang account',
+  'Account added. They can sign in now.': 'Naidagdag na. Puwede na silang mag-sign in.',
+  'Search by email': 'Hanapin ang email',
+  'No accounts found.': 'Walang nahanap na account.',
+  'Showing the first 100. Search by email to find others.':
+    'Unang 100 lang ang nakikita. Hanapin ang email para sa iba.',
+  report: 'ulat',
+  Banned: 'Banned',
+  Manage: 'I-manage',
+  You: 'Ikaw',
+  'Add many staff': 'Magdagdag ng maraming staff',
+  'Fill in the template with one row per person, then upload it. You check every row before anything is saved, and BarangAI makes each password.':
+    'Punan ang template, isang row bawat tao, tapos i-upload. I-check mo muna ang bawat row bago i-save, at BarangAI ang gagawa ng password.',
+  'Download template': 'I-download ang template',
+  'Upload filled template': 'I-upload ang napunang template',
+  'Filled template': 'Napunang template',
+  Row: 'Row',
+  Problem: 'May problema',
+  Ready: 'Handa na',
+  'row needs fixing.': 'row ang kailangang ayusin.',
+  'rows need fixing.': 'row ang kailangang ayusin.',
+  'Fix the file and upload it again. Nothing was saved.': 'Ayusin ang file at i-upload ulit. Walang na-save.',
+  'account ready to add.': 'account ang handang idagdag.',
+  'accounts ready to add.': 'account ang handang idagdag.',
+  'Add these accounts': 'Idagdag ang mga account',
+  'account added.': 'account ang naidagdag.',
+  'accounts added.': 'account ang naidagdag.',
+  'These passwords are shown only once. Download the list, give each password to its owner in person, then delete the file.':
+    'Isang beses lang ipapakita ang mga password. I-download ang listahan, iabot nang personal ang bawat password, tapos burahin ang file.',
+  'Download password list': 'I-download ang listahan ng password',
+  Done: 'Tapos na',
+  'The file is over 1 MB': 'Lampas 1 MB ang file',
+  'The file is too large to read': 'Masyadong malaki ang file para basahin',
+  'Upload an Excel .xlsx file, such as the template': 'Mag-upload ng Excel .xlsx file, gaya ng template',
+  'The first row needs an Email column, as in the template': 'Kailangan ng Email column sa unang row, gaya ng template',
+  'Add at most 100 accounts per file': 'Hanggang 100 account lang bawat file',
+  'The file has no accounts in it': 'Walang account sa file',
+  'An email was registered meanwhile. Upload the file again to check it.':
+    'May email na nai-register habang nag-a-add. I-upload ulit ang file para ma-check.',
+  'Not an email address': 'Hindi email address',
+  'This email is already in the file': 'Nasa file na ang email na ito',
+  'Role must be staff or administrator': 'Dapat staff o administrator ang role',
+  'No barangay with this name': 'Walang barangay na ganitong pangalan',
+  'Administrators see every barangay, so leave the barangay blank':
+    'Nakikita ng admin ang lahat ng barangay, kaya iwanang blangko ang barangay',
+  'Staff need a barangay': 'Kailangan ng barangay ang staff',
+  "This is your account. Another administrator can ban or delete it, but you can't.":
+    'Account mo ito. Ibang admin lang ang puwedeng mag-ban o mag-delete nito.',
+  'You sign in with Google, so there is no password to change here.':
+    'Google ang gamit mo sa pag-sign in, kaya walang password na papalitan dito.',
+  Move: 'Ilipat',
+  'Set new password': 'Palitan ang password',
+  'Password changed. The account was signed out everywhere.':
+    'Napalitan na. Na-sign out ang account sa lahat ng device.',
+  Ban: 'I-ban',
+  'Lift ban': 'Alisin ang ban',
+  'Delete account': 'I-delete ang account',
+  'A banned account is signed out and cannot sign in. Its reports stay.':
+    'Na-sign out ang naka-ban na account at hindi makakapag-sign in. Mananatili ang mga ulat nito.',
+  'Deletes this resident and all their reports and photos. This cannot be undone.':
+    'Buburahin ang residente at lahat ng ulat at photo niya. Hindi na ito maibabalik.',
+  "Removes this account's email, password and sign-ins. Report histories keep their entries. This cannot be undone.":
+    'Buburahin ang email, password at sign-in ng account. Mananatili ang history ng mga ulat. Hindi na ito maibabalik.',
+  'Delete permanently': 'I-delete nang tuluyan',
+  'Delete this report': 'I-delete ang ulat na ito',
+  'Delete report': 'I-delete ang ulat',
+  'Permanently deletes the report, its photos and its history, and takes back its points. This cannot be undone.':
+    'Tuluyang buburahin ang ulat, mga photo at history nito, at babawiin ang points. Hindi na ito maibabalik.',
+  'This account has been suspended. Contact your barangay office.':
+    'Naka-suspend ang account na ito. Makipag-ugnayan sa barangay office.',
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {

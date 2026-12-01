@@ -25,6 +25,9 @@ const RewardsPage = lazy(() =>
 const RewardsDeskPage = lazy(() =>
   import('../features/staff/RewardsDeskPage').then(module => ({ default: module.RewardsDeskPage })),
 )
+const AccountsPage = lazy(() =>
+  import('../features/admin/AccountsPage').then(module => ({ default: module.AccountsPage })),
+)
 const StaffShell = lazy(() => import('../features/staff/StaffShell').then(module => ({ default: module.StaffShell })))
 const OverviewPage = lazy(() =>
   import('../features/staff/OverviewPage').then(module => ({ default: module.OverviewPage })),
@@ -111,6 +114,7 @@ function AppRoutes() {
             <Route path="desk/map" element={<MapPage />} />
             <Route path="desk/updates" element={<UpdatesPage />} />
             <Route path="desk/rewards" element={<RewardsDeskPage />} />
+            {me.data.role === 'administrator' && <Route path="desk/accounts" element={<AccountsPage />} />}
             <Route path="*" element={<Navigate to="/desk" replace />} />
           </Route>
         ) : (

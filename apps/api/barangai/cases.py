@@ -337,7 +337,9 @@ def decide_evidence(report_id: str, body: CaseDecision, db: Session = Depends(ge
         ):
             # Its new barangay's staff now decide this request, and administrators were told already.
             for decider in db.scalars(
-                select(User.id).where(User.role == "staff", User.barangay_id == report.barangay_id)
+                select(User.id).where(
+                    User.role == "staff", User.barangay_id == report.barangay_id, User.banned_at.is_(None)
+                )
             ):
                 db.add(Notification(user_id=decider, report_id=report.id, status=report.status, kind="deletion_request"))
         log(db, report.id, user.id, f"Not the same incident as {reference}; reviewed on its own.{note}")

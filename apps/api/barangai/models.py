@@ -56,6 +56,8 @@ class User(Base):
     # When this account agreed to the terms and privacy notice, and which version. Empty for older accounts.
     terms_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     terms_version: Mapped[str | None] = mapped_column(String(20))
+    # Set by an administrator: the account cannot sign in until it is lifted. Its reports and history stay.
+    banned_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     identities: Mapped[list["OAuthIdentity"]] = relationship(viewonly=True)
 
 

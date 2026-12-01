@@ -1,6 +1,6 @@
 # Running on a laptop and an Android phone
 
-The laptop runs the website, API, database and photo storage. Staff use a browser on the laptop. Residents use the Android app, which loads the same site from the laptop over Wi-Fi. Both need to be on the same network, and the app works only while the laptop's server is running.
+The Android app opens the live site, `https://barangai-watch.onrender.com` (see [deployment.md](deployment.md)), with nothing to type. Render's free plan sleeps after 15 idle minutes, so the first visit can take up to a minute; the app waits 90 seconds before saying it can't connect. That screen also takes a laptop's address instead, and its **Use online site** button switches back. To move an installed app to a laptop on purpose, clear its storage in Android's app settings (or run `adb shell pm clear com.barangai.app`) while the phone is offline, then type the laptop's address. The rest of this page covers the laptop setup, where the laptop runs the website, API, database and photo storage, staff use its browser, and the app works only while the laptop's server is running.
 
 ## Start the server
 
@@ -48,13 +48,13 @@ The APK is at `apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk`. W
 & "D:\Android\Sdk\platform-tools\adb.exe" install -r apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
-On first launch, enter the Phone address. The app remembers it and asks again whenever it can't reach the laptop, for example after the laptop's address changes. `apps/mobile/android/.../MainActivity.java` holds this.
+The app opens the live site first. To use the laptop instead, see the top of this page. The app remembers the address and asks again whenever it can't reach it, for example after the laptop's address changes. `apps/mobile/android/.../MainActivity.java` holds this.
 
 Website changes reach the phone after a website build and an app reload. Only changes under `apps/mobile` need a new APK.
 
 ## Data
 
-The launcher always uses `barangai-dev.db` and `private_media/`. For synthetic accounts and reports, see `.claude/skills/seed-demo/SKILL.md`. Forgotten passwords are reset from the command line.
+The launcher always uses `barangai-dev.db` and `private_media/`. For synthetic accounts and reports, see `.claude/skills/seed-demo/SKILL.md`. Administrators reset forgotten passwords on the Accounts page (or from the command line).
 
 The demo accounts are `resident1@demo.test` (resident), `staff@demo.test` (staff, barangay San Jose) and `admin@demo.test` (administrator). They are for synthetic demos only: before real residents use this database, start a fresh one or give each account its own password with `python -m barangai.bootstrap_staff <email> --reset-password`. Their shared password is noted as `SEED_DEMO_PASSWORD` in the git-ignored `.env`, and it stays the same across restarts and repeat seeding. Nothing reads that note: on a fresh database, set the variable in the shell before seeding, and editing it never changes an existing account's password. Staff only see reports pinned inside their barangay, so move the account to the demo location's barangay from `apps/api`, with `DATABASE_URL` pointing at `barangai-dev.db`: `python -m barangai.bootstrap_staff staff@demo.test --barangay "Name" --assign`. The administrator sees every report. The database covers Dasmariñas and the barangays around DLSU Taft; at Taft, the official shapes put the campus reading we tested in Barangay 719.
 

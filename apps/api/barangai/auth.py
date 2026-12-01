@@ -136,7 +136,12 @@ def rate_limit(request, action, count=10, key=None):
     bucket.append(current)
 
 
+BANNED = "This account has been suspended. Contact your barangay office."
+
+
 def create_session(response, db, user):
+    if user.banned_at:
+        raise HTTPException(403, BANNED)
     token = secrets.token_urlsafe(32)
     csrf = secrets.token_urlsafe(32)
     db.execute(delete(LoginSession).where(LoginSession.expires_at < now()))
@@ -165,6 +170,8 @@ def current_session(request: Request, db: Session):
     expires = session.expires_at
     if (expires if expires.tzinfo else expires.replace(tzinfo=UTC)) < now():
         raise HTTPException(401, "Authentication required")
+    if session.user.banned_at:  # Banning also ends sessions; this covers one opened at that moment.
+        raise HTTPException(403, BANNED)
     return session
 
 

@@ -171,6 +171,8 @@ def locate(
 
 def report_filter(db: Session, user: User):
     """Query condition for the reports staff may see. Residents' own-report rule stays with the callers."""
+    if user.role not in ("resident", "staff", "administrator"):
+        return false()
     if user.role != "staff" or not active(db):
         return true()
     # Never compare with a missing id: SQLAlchemy would turn it into IS NULL and show the admin-only reports.
@@ -178,19 +180,24 @@ def report_filter(db: Session, user: User):
 
 
 def may_see(db: Session, user: User, report: Report) -> bool:
+    # Removed staff keep their row but must never fall through to the administrators' unrestricted view.
+    if user.role not in ("resident", "staff", "administrator"):
+        return False
     if user.role != "staff" or not active(db):
         return True
     return report.barangay_id is not None and report.barangay_id == user.barangay_id
 
 
 def staff_audience(db: Session, report: Report):
-    """Query condition for the staff told about a report: its barangay's staff and every administrator."""
+    """Query condition for the staff told about a report: its barangay's staff and every administrator, leaving out
+    banned accounts, which cannot sign in to read them."""
+    allowed = User.banned_at.is_(None)
     if not active(db):
-        return User.role.in_(("staff", "administrator"))
+        return and_(allowed, User.role.in_(("staff", "administrator")))
     administrators = User.role == "administrator"
     if report.barangay_id is None:
-        return administrators
-    return or_(administrators, and_(User.role == "staff", User.barangay_id == report.barangay_id))
+        return and_(allowed, administrators)
+    return and_(allowed, or_(administrators, and_(User.role == "staff", User.barangay_id == report.barangay_id)))
 
 
 async def requested_decision(request: Request):

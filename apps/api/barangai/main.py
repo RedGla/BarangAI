@@ -9,7 +9,9 @@ from fastapi import Depends, FastAPI
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from .account_import import router as account_import_router
 from .accounts import router as accounts_router
+from .admin import router as admin_router
 from .auth import attempts
 from .auth import router as auth_router
 from .barangays import guard_duplicate_decision
@@ -45,6 +47,8 @@ def create_app():
     app.include_router(reports_router)
     app.include_router(workflow_router)
     app.include_router(accounts_router)
+    app.include_router(admin_router)
+    app.include_router(account_import_router)
     app.include_router(chat_router)
     # Before duplicates_router: cases.py answers its two read routes, limited to the caller's barangay.
     app.include_router(cases_router)
