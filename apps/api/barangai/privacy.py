@@ -24,10 +24,19 @@ MODEL_PATH = Path(__file__).resolve().parents[1] / "models" / "yunet" / "face_de
 DETECT_EDGE = 1280  # large enough to keep small faces; docs/feature-status.md has the measurements
 SIDEWAYS_EDGE = 640  # faces turned 90 degrees are rare (photos arrive upright), so those two passes stay cheap
 MIN_SCORE = 0.75  # lower blurs wiring and foliage; higher misses small and turned faces
-PLATE_MODEL_PATH = Path(__file__).resolve().parents[1] / "models" / "lpd_yunet" / "license_plate_detection_lpd_yunet_2023mar.onnx"
-# Two passes: 960 keeps plates near the photo's edges, 1280 finds small ones, such as a tricycle's in a street scene,
-# that the 960 pass scored at 0.13 (2 Dec 2026). Each pass takes about 0.15 to 0.3 s on a laptop.
-PLATE_EDGES = (960, 1280)
+PLATE_MODEL_PATH = (
+    Path(__file__).resolve().parents[1] / "models" / "lpd_yunet" / "license_plate_detection_lpd_yunet_2023mar.onnx"
+)
+# The whole photo at 960 px, then overlapping 960 x 704 tiles at full size, which find small plates, such as a
+# tricycle's in a street scene that the whole-photo pass scored at 0.13 (2 Dec 2026). A single 1280 px pass found it
+# too but peaked near 400 MB and restarted Render Free (512 MB) mid-upload. OpenCV's memory follows the input's area,
+# so tiles no larger than the whole pass's 960 x 704 input add nothing to the peak (measured in the Render image).
+PLATE_EDGE = 960
+PLATE_TILE_SHORT = 704
+# Tiles see more detail and so more plate-like shapes: on the seven demo photos real plates scored 0.92 to 0.99 in
+# tiles and a red shop sign 0.47. Set from those seven photos only.
+PLATE_TILE_MIN_SCORE = 0.6
+PLATE_TILE_OVERLAP = 160  # wider than a small plate, so one cut by a tile's edge is whole in its neighbour
 # The model's false boxes are huge or badly shaped, and blurring a sign or wires would spoil a report, so a box must
 # look like a plate: confident, plate-shaped, inside the photo, and not most of its width. Tuned on drawn plates only.
 PLATE_MIN_SCORE = 0.35
@@ -201,9 +210,16 @@ def find_plates(image: Image.Image) -> list[tuple[int, int, int, int]]:
 
     image = image.convert("RGB")
     boxes, scores = [], []
-    for edge in PLATE_EDGES:
-        for box, score in _plates_at(model, image, edge):
-            boxes.append(box)
+    found = [((0, 0), _plates_at(model, image, PLATE_EDGE))]
+    if max(image.size) > PLATE_EDGE:
+        width, height = _tile_size(image.size)
+        for left, top in _tiles(image.size):
+            tile = image.crop((left, top, min(image.width, left + width), min(image.height, top + height)))
+            plates = _plates_at(model, tile, PLATE_EDGE)
+            found.append(((left, top), [plate for plate in plates if plate[1] >= PLATE_TILE_MIN_SCORE]))
+    for (left, top), plates in found:
+        for box, score in plates:
+            boxes.append([box[0] + left, box[1] + top, box[2], box[3]])
             scores.append(score)
     if not boxes:
         return []
@@ -211,6 +227,24 @@ def find_plates(image: Image.Image) -> list[tuple[int, int, int, int]]:
     import numpy
 
     return [tuple(boxes[index]) for index in numpy.array(chosen).reshape(-1)]
+
+
+def _tile_size(size: tuple[int, int]) -> tuple[int, int]:
+    """PLATE_EDGE by PLATE_TILE_SHORT, turned to match the photo, so a tile needs no more memory than the whole pass."""
+    return (PLATE_EDGE, PLATE_TILE_SHORT) if size[0] >= size[1] else (PLATE_TILE_SHORT, PLATE_EDGE)
+
+
+def _tiles(size: tuple[int, int]) -> list[tuple[int, int]]:
+    """Top-left corners of overlapping tiles that together cover a photo of this size."""
+
+    def starts(length, tile):
+        if length <= tile:
+            return [0]
+        count = math.ceil((length - PLATE_TILE_OVERLAP) / (tile - PLATE_TILE_OVERLAP))
+        return [round(index * (length - tile) / (count - 1)) for index in range(count)]
+
+    width, height = _tile_size(size)
+    return [(left, top) for top in starts(size[1], height) for left in starts(size[0], width)]
 
 
 def _plates_at(model, image: Image.Image, edge: int) -> list[tuple[list[int], float]]:
