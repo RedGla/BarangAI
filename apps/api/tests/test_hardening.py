@@ -748,7 +748,7 @@ def scene_with_plate(plate_width, colours=((245, 245, 240), (15, 15, 20)), text=
     return scene.filter(ImageFilter.GaussianBlur(0.6)), (left, top, left + plate_width, top + plate_height)
 
 
-@pytest.mark.parametrize("width", [90, 140, 220, 340])
+@pytest.mark.parametrize("width", [60, 90, 140, 220, 340])
 @pytest.mark.parametrize(
     "colours", [((245, 245, 240), (15, 15, 20)), ((235, 245, 235), (10, 90, 45)), ((240, 205, 60), (10, 10, 10))]
 )

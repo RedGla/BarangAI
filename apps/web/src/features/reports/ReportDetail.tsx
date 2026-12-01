@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import {
+  Expand,
   ImagePlus,
   ImageOff,
   Layers,
@@ -24,6 +25,7 @@ import { categories, hazardLabels, label, rejectionReasons } from './categories'
 import { CategoryTile } from './CategoryIcon'
 import { AdminDeleteReport, DeletionReview, RequestDeletion } from './DeletionPanels'
 import { compressPhoto } from './photo'
+import { PhotoViewer } from './PhotoViewer'
 import { PriorityPanel } from './Priority'
 import { TrustPanel } from './Trust'
 import { STATUS_STYLE, StatusBadge } from './StatusBadge'
@@ -99,9 +101,38 @@ export function ReportHeading({ report, id }: { report?: Report; id: string }) {
   )
 }
 
+/** The stored photo, already face- and plate-blurred by the server, with a button to view it full screen. */
+function ReportPhoto({ src, onError }: { src: string; onError: () => void }) {
+  const t = useText()
+  const [viewing, setViewing] = useState(false)
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={() => setViewing(true)}
+        className="relative block w-full cursor-zoom-in rounded-2xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        aria-label={t('Enlarge photo')}
+      >
+        <img
+          className="hairline aspect-[4/3] w-full rounded-2xl bg-muted object-cover lg:aspect-[16/10]"
+          src={src}
+          alt={t('Submitted incident')}
+          onError={onError}
+        />
+        <span
+          className="absolute top-2 right-2 grid size-11 place-items-center rounded-full border-2 border-b-4 border-white/40 bg-black/45 text-white backdrop-blur-sm"
+          aria-hidden="true"
+        >
+          <Expand className="size-5" strokeWidth={2.75} />
+        </span>
+      </button>
+      <PhotoViewer src={src} open={viewing} onOpenChange={setViewing} />
+    </div>
+  )
+}
+
 /** Everything about one report. Staff also get status controls, the action log form and duplicate review. */
 export function ReportView({ id, staff }: { id: string; staff: boolean }) {
-  const t = useText()
   const report = useReport(id)
   const detail: Report | undefined = report.data
   const me = useMe()
@@ -116,12 +147,7 @@ export function ReportView({ id, staff }: { id: string; staff: boolean }) {
           </p>
         </div>
       ) : (
-        <img
-          className="hairline aspect-[4/3] w-full rounded-2xl bg-muted object-cover lg:aspect-[16/10]"
-          src={`/api/reports/${id}/image`}
-          alt={t('Submitted incident')}
-          onError={() => setImageError(true)}
-        />
+        <ReportPhoto key={id} src={`/api/reports/${id}/image`} onError={() => setImageError(true)} />
       )}
       {detail && !staff && detail.case_id && <ResidentCaseNote id={id} />}
       {detail && <ReportFacts detail={detail} />}

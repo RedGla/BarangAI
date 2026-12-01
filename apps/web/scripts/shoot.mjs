@@ -191,6 +191,17 @@ const FLOWS = {
     await new Promise(r => setTimeout(r, 500))
     await shot('2-enlarged')
   },
+  // Staff and administrators: the first queued report's photo, then enlarged over the blurred page. No changes saved.
+  'desk-viewer': async (page, shot) => {
+    await page.goto(new URL('desk/reports', base).href, { waitUntil: 'networkidle0' })
+    const first = await page.$eval('a[href*="/desk/reports/"]', a => a.getAttribute('href'))
+    await page.goto(new URL(first.replace(/^\//, ''), base).href, { waitUntil: 'networkidle0' })
+    await page.waitForSelector('button[aria-label="Enlarge photo"]', { visible: true })
+    await shot('1-report')
+    await page.click('button[aria-label="Enlarge photo"]')
+    await new Promise(r => setTimeout(r, 500))
+    await shot('2-enlarged')
+  },
   // The warning for a pin outside every barangay (a synthetic point). No submit.
   'report-outside': async (page, shot) => {
     await page.goto(new URL('report', base).href, { waitUntil: 'networkidle0' })
