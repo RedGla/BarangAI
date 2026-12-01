@@ -55,3 +55,24 @@ export function generatePassword() {
   const bytes = crypto.getRandomValues(new Uint32Array(16))
   return Array.from(bytes, value => letters[value % letters.length]).join('')
 }
+
+export type ImportRow = {
+  row: number
+  email: string
+  role: string
+  barangay: string | null
+  error: string | null
+}
+export type ImportedAccount = { email: string; role: string; barangay: string | null; password: string }
+export type ImportResult = { rows: ImportRow[]; created: ImportedAccount[] }
+
+export const TEMPLATE_URL = '/api/admin/accounts/import/template'
+
+/** Checks a filled-in template; with `apply`, adds every account when no row has a problem. */
+export const useImportAccounts = () =>
+  useAccountMutation(({ file, apply }: { file: File; apply: boolean }) => {
+    const body = new FormData()
+    body.append('file', file)
+    body.append('apply', String(apply))
+    return post<ImportResult>('/admin/accounts/import', body)
+  })

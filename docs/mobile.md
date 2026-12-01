@@ -1,6 +1,6 @@
 # Running on a laptop and an Android phone
 
-The Android app loads the site from the address typed on first launch: the live site, `https://barangai-watch.onrender.com` (see [deployment.md](deployment.md)), or a laptop on the same Wi-Fi. This page covers the laptop setup, where the laptop runs the website, API, database and photo storage, staff use its browser, and the app works only while the laptop's server is running. To move the app between the two, clear its storage in Android's app settings (or run `adb shell pm clear com.barangai.app`), and it asks for the address again.
+The Android app opens the live site, `https://barangai-watch.onrender.com` (see [deployment.md](deployment.md)), with nothing to type. Render's free plan sleeps after 15 idle minutes, so the first visit can take up to a minute; the app waits 90 seconds before saying it can't connect. That screen also takes a laptop's address instead, and its **Use online site** button switches back. To move an installed app to a laptop on purpose, clear its storage in Android's app settings (or run `adb shell pm clear com.barangai.app`) while the phone is offline, then type the laptop's address. The rest of this page covers the laptop setup, where the laptop runs the website, API, database and photo storage, staff use its browser, and the app works only while the laptop's server is running.
 
 ## Start the server
 
@@ -48,7 +48,7 @@ The APK is at `apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk`. W
 & "D:\Android\Sdk\platform-tools\adb.exe" install -r apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
-On first launch, enter the Phone address. The app remembers it and asks again whenever it can't reach the laptop, for example after the laptop's address changes. `apps/mobile/android/.../MainActivity.java` holds this.
+The app opens the live site first. To use the laptop instead, see the top of this page. The app remembers the address and asks again whenever it can't reach it, for example after the laptop's address changes. `apps/mobile/android/.../MainActivity.java` holds this.
 
 Website changes reach the phone after a website build and an app reload. Only changes under `apps/mobile` need a new APK.
 

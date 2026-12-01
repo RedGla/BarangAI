@@ -24,8 +24,12 @@ public class MainActivity extends BridgeActivity {
 
     private static final String SERVER_URL = "server_url";
     private static final int DEFAULT_PORT = 8000;
+    /** The hosted site, opened on first launch. A laptop on the same Wi-Fi can still be typed in instead. */
+    private static final String ONLINE_URL = "https://barangai-watch.onrender.com";
     /** A laptop that has left the network gives no error for a long while, and the app would just look black. */
     private static final long LOAD_TIMEOUT_MS = 8000;
+    /** Render's free plan sleeps when idle and takes up to about a minute to wake, so wait longer for it. */
+    private static final long ONLINE_TIMEOUT_MS = 90000;
 
     private final Handler timer = new Handler(Looper.getMainLooper());
     private AlertDialog dialog;
@@ -33,14 +37,10 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        String saved = preferences().getString(SERVER_URL, null);
+        String saved = preferences().getString(SERVER_URL, ONLINE_URL);
         // Capacitor gives native plugins (GPS) only to its main address, so the laptop has to be that address.
         if (saved != null) config = new CapConfig.Builder(this).setServerUrl(saved).create();
         super.onCreate(savedInstanceState);
-        if (saved == null) {
-            askForServer(null);
-            return;
-        }
         bridge.setWebViewClient(
             new BridgeWebViewClient(bridge) {
                 @Override
@@ -73,7 +73,7 @@ public class MainActivity extends BridgeActivity {
                 }
             }
         );
-        timer.postDelayed(() -> askForServer(saved), LOAD_TIMEOUT_MS);
+        timer.postDelayed(() -> askForServer(saved), saved.startsWith("https://") ? ONLINE_TIMEOUT_MS : LOAD_TIMEOUT_MS);
     }
 
     @Override
@@ -91,7 +91,7 @@ public class MainActivity extends BridgeActivity {
         if (dialog != null && dialog.isShowing()) return;
         EditText input = new EditText(this);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        input.setHint("192.168.1.20");
+        input.setHint("barangai-watch.onrender.com");
         if (current != null) input.setText(current);
         FrameLayout frame = new FrameLayout(this);
         int margin = Math.round(20 * getResources().getDisplayMetrics().density);
@@ -99,11 +99,15 @@ public class MainActivity extends BridgeActivity {
         frame.addView(input);
         dialog = new AlertDialog.Builder(this)
             .setIcon(R.mipmap.ic_launcher_round)
-            .setTitle(current == null ? "Hi! Let's connect to BarangAI" : "Kap can't reach BarangAI")
-            .setMessage("Type the phone address shown on the laptop running BarangAI. Both need the same Wi-Fi, or type localhost when connected by USB. The connection isn't encrypted, so use a network you trust.")
+            .setTitle("Kap can't reach BarangAI")
+            .setMessage("Check your internet and try again. To use a laptop running BarangAI instead, type the phone address it shows (same Wi-Fi), or localhost over USB. A laptop's connection isn't encrypted, so use a network you trust.")
             .setView(frame)
             .setCancelable(false)
-            .setPositiveButton(current == null ? "Connect" : "Try again", null)
+            .setPositiveButton("Try again", null)
+            .setNeutralButton("Use online site", (button, which) -> {
+                preferences().edit().putString(SERVER_URL, ONLINE_URL).commit();
+                recreate();
+            })
             .create();
         dialog.setOnShowListener(shown ->
             dialog
@@ -111,7 +115,7 @@ public class MainActivity extends BridgeActivity {
                 .setOnClickListener(click -> {
                     String url = serverUrl(input.getText().toString());
                     if (url == null) {
-                        input.setError("Enter an address such as 192.168.1.20");
+                        input.setError("Enter barangai-watch.onrender.com or a laptop address such as 192.168.1.20");
                         return;
                     }
                     preferences().edit().putString(SERVER_URL, url).commit();
@@ -121,11 +125,16 @@ public class MainActivity extends BridgeActivity {
         dialog.show();
     }
 
-    /** The address as an origin, with http and the launcher's port when left out; null when it isn't an address. */
+    /** The address as an origin: https unless it is a laptop on the local network, which gets http and the launcher's
+     *  port when left out. Null when it isn't an address. */
     @Nullable
     private static String serverUrl(String text) {
         String trimmed = text.trim();
-        Uri uri = Uri.parse(trimmed.contains("://") ? trimmed : "http://" + trimmed);
+        if (!trimmed.contains("://")) {
+            String host = Uri.parse("http://" + trimmed).getHost();
+            trimmed = (host != null && isPrivate(host) ? "http://" : "https://") + trimmed;
+        }
+        Uri uri = Uri.parse(trimmed);
         String scheme = uri.getScheme();
         String host = uri.getHost();
         if (host == null || host.isEmpty() || !("https".equals(scheme) || ("http".equals(scheme) && isPrivate(host)))) return null;

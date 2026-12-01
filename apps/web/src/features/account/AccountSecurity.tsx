@@ -28,7 +28,7 @@ function Fold({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-function ChangePassword() {
+export function ChangePassword() {
   const change = useChangePassword()
   const [current, setCurrent] = useState('')
   const [next, setNext] = useState('')

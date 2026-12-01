@@ -5,6 +5,9 @@ import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 import { Txt, useText } from '../../lib/i18n'
+import { ChangePassword } from '../account/AccountSecurity'
+import { useMe } from '../auth/queries'
+import { BulkAdd } from './BulkAdd'
 import { useShopBarangays } from '../rewards/queries'
 import {
   generatePassword,
@@ -266,11 +269,30 @@ function Manage({ account, onDone }: { account: Account; onDone: () => void }) {
   )
 }
 
+/** Your own row: ban and delete never apply to yourself, so only your own password change is offered. */
+function OwnAccount({ google }: { google: boolean }) {
+  return (
+    <div className="space-y-3 border-t-2 bg-muted/40 px-4 py-4">
+      <p className="text-[14px] text-muted-foreground">
+        <Txt>This is your account. Another administrator can ban or delete it, but you can't.</Txt>
+      </p>
+      {google ? (
+        <p className="text-[14px] text-muted-foreground">
+          <Txt>You sign in with Google, so there is no password to change here.</Txt>
+        </p>
+      ) : (
+        <ChangePassword />
+      )}
+    </div>
+  )
+}
+
 function AccountList() {
   const t = useText()
   const [role, setRole] = useState<AccountRole>('resident')
   const [search, setSearch] = useState('')
   const [open, setOpen] = useState('')
+  const me = useMe().data
   const accounts = useAccounts(role, search.trim())
   const rows = accounts.data ?? []
   return (
@@ -331,6 +353,11 @@ function AccountList() {
                         {account.reports} <Txt>{account.reports === 1 ? 'report' : 'reports'}</Txt>
                       </span>
                     )}
+                    {account.id === me?.id && (
+                      <Tag>
+                        <Txt>You</Txt>
+                      </Tag>
+                    )}
                     {account.google && <Tag>Google</Tag>}
                     {account.banned && (
                       <Tag tone="danger">
@@ -348,7 +375,12 @@ function AccountList() {
                   <Txt>Manage</Txt>
                 </Button>
               </div>
-              {open === account.id && <Manage key={account.id} account={account} onDone={() => setOpen('')} />}
+              {open === account.id &&
+                (account.id === me?.id ? (
+                  <OwnAccount google={account.google} />
+                ) : (
+                  <Manage key={account.id} account={account} onDone={() => setOpen('')} />
+                ))}
             </li>
           ))}
         </ul>
@@ -370,6 +402,7 @@ export function AccountsPage() {
         <Txt>Accounts</Txt>
       </h1>
       <AddAccount />
+      <BulkAdd />
       <AccountList />
     </div>
   )
